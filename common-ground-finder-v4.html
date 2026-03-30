@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Common Ground Finder - Rebuilding Together</title>
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0c0e0f; color: #e8e4dc; line-height: 1.6; }
+    h1, h2, h3 { font-family: Georgia, serif; }
+    .app { min-height: 100vh; display: flex; flex-direction: column; }
+    .header { background: linear-gradient(135deg, #141618 0%, #1a1d1f 100%); border-bottom: 2px solid #d4a847; padding: 20px 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.5); display: flex; justify-content: space-between; align-items: center; }
+    .header h1 { font-size: 2rem; color: #d4a847; margin-bottom: 2px; }
+    .header-sub { font-size: 0.85rem; color: #b89a68; }
+    .score-badge { background: rgba(212,168,71,0.15); border: 1px solid #d4a847; padding: 8px 16px; border-radius: 6px; text-align: center; }
+    .score-num { font-family: Georgia, serif; font-size: 2rem; color: #d4a847; line-height: 1; }
+    .score-lbl { font-size: 0.7rem; color: #b89a68; letter-spacing: 1px; text-transform: uppercase; }
+    .score-num.low { color: #d4a847; }
+    .score-num.mid { color: #7ae89a; }
+    .score-num.high { color: #7ae89a; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 2px; background: #0c0e0f; padding: 0 30px; border-bottom: 1px solid #2a2d30; overflow-x: auto; }
+    .tab { padding: 12px 18px; background: transparent; border: none; color: #777; cursor: pointer; font-size: 0.9rem; font-weight: 500; border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; font-family: inherit; }
+    .tab:hover { color: #d4a847; }
+    .tab.active { color: #d4a847; border-bottom-color: #d4a847; background: rgba(212,168,71,0.06); }
+    .content { flex: 1; padding: 30px; max-width: 1200px; margin: 0 auto; width: 100%; }
+    .tab-title { font-size: 1.6rem; color: #d4a847; margin-bottom: 8px; }
+    .tab-desc { color: #888; margin-bottom: 20px; font-size: 0.9rem; }
+    .card { background: #141618; border: 1px solid #2a2d30; border-radius: 8px; padding: 18px; margin-bottom: 16px; }
+    .banner { background: rgba(232,122,122,0.12); border-left: 4px solid #e87a7a; padding: 14px; margin-bottom: 16px; border-radius: 4px; color: #e8c4c4; font-size: 0.9rem; }
+    .banner.gold { background: rgba(212,168,71,0.12); border-left-color: #d4a847; color: #e8e4dc; }
+    .banner.info { background: rgba(184,154,232,0.08); border-left-color: #b89ae8; color: #ccc; }
+    input[type="text"], input[type="password"], textarea, select { width: 100%; padding: 10px; background: #0c0e0f; border: 1px solid #2a2d30; color: #e8e4dc; border-radius: 4px; font-family: inherit; font-size: 0.9rem; }
+    input[type="text"]:focus, input[type="password"]:focus, textarea:focus, select:focus { outline: none; border-color: #d4a847; box-shadow: 0 0 0 2px rgba(212,168,71,0.1); }
+    textarea { min-height: 100px; resize: vertical; }
+    select { padding: 8px; width: auto; min-width: 120px; }
+    .btn { padding: 10px 20px; background: #d4a847; color: #0c0e0f; border: none; border-radius: 4px; font-weight: 600; cursor: pointer; font-size: 0.9rem; transition: all 0.2s; font-family: inherit; }
+    .btn:hover { background: #e5b857; }
+    .btn:disabled { background: #555; cursor: not-allowed; opacity: 0.6; }
+    .btn.ghost { background: transparent; color: #888; border: 1px solid #2a2d30; }
+    .btn.ghost:hover { border-color: #d4a847; color: #d4a847; }
+    .btn.sm { padding: 6px 12px; font-size: 0.8rem; }
+    .flex { display: flex; gap: 10px; align-items: center; }
+    .flex-wrap { flex-wrap: wrap; }
+    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 800px) { .grid3 { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } .header h1 { font-size: 1.4rem; } .content { padding: 16px; } .tabs { padding: 0 16px; } }
+    .stat-card { background: #1a1d1f; border: 1px solid #d4a847; border-radius: 6px; padding: 16px; text-align: center; }
+    .stat-val { font-family: Georgia, serif; font-size: 2rem; color: #d4a847; }
+    .stat-lbl { font-size: 0.75rem; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+    .pattern-card { background: #1a1d1f; border: 1px solid #2a2d30; border-radius: 6px; padding: 14px; margin-bottom: 12px; }
+    .cat-badge { display: inline-block; padding: 3px 8px; border-radius: 3px; font-size: 0.7rem; font-weight: 600; }
+    .cat-Communication { background: rgba(122,170,232,0.25); color: #7aaae8; }
+    .cat-Emotional { background: rgba(232,168,122,0.25); color: #e8a87a; }
+    .cat-Trust { background: rgba(184,154,232,0.25); color: #b89ae8; }
+    .cat-"Daily Life" { background: rgba(122,232,154,0.25); color: #7ae89a; }
+    .cat-Parenting { background: rgba(232,224,122,0.25); color: #e8e07a; }
+    .cat-DailyLife { background: rgba(122,232,154,0.25); color: #7ae89a; }
+    .slider-row { margin-bottom: 10px; }
+    .slider-hd { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 0.8rem; }
+    input[type="range"] { width: 100%; height: 5px; background: #2a2d30; border-radius: 3px; outline: none; -webkit-appearance: none; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; background: #d4a847; border-radius: 50%; cursor: pointer; }
+    input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; background: #d4a847; border-radius: 50%; cursor: pointer; border: none; }
+    .result-box { background: rgba(122,232,154,0.08); border: 1px solid rgba(122,232,154,0.3); border-radius: 6px; padding: 18px; margin-top: 14px; white-space: pre-wrap; line-height: 1.75; font-size: 0.9rem; }
+    .error-box { background: rgba(232,122,122,0.1); border: 1px solid rgba(232,122,122,0.3); border-radius: 6px; padding: 14px; margin-top: 10px; color: #e8c4c4; font-size: 0.85rem; }
+    .prompt-box { background: #0a0c0a; border: 1px solid #2a2d30; border-radius: 4px; padding: 14px; margin-bottom: 14px; font-family: monospace; font-size: 0.75rem; max-height: 250px; overflow-y: auto; color: #7ae89a; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .chat-box { display: flex; flex-direction: column; height: 500px; background: #141618; border: 1px solid #2a2d30; border-radius: 6px; overflow: hidden; }
+    .chat-msgs { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .chat-msg { display: flex; }
+    .chat-msg.user { justify-content: flex-end; }
+    .chat-bbl { max-width: 75%; padding: 10px 14px; border-radius: 10px; line-height: 1.6; white-space: pre-wrap; word-wrap: break-word; font-size: 0.9rem; }
+    .chat-msg.assistant .chat-bbl { background: #1a1d1f; border: 1px solid #2a2d30; }
+    .chat-msg.user .chat-bbl { background: rgba(76,126,201,0.15); border: 1px solid rgba(76,126,201,0.25); }
+    .chat-input { padding: 12px; border-top: 1px solid #2a2d30; display: flex; gap: 8px; }
+    .chat-input input { flex: 1; }
+    .checkin-item { background: #1a1d1f; border: 1px solid #2a2d30; border-radius: 6px; padding: 14px; margin-bottom: 12px; }
+    .checkin-lbl { font-weight: 600; margin-bottom: 8px; color: #d4a847; font-size: 0.9rem; }
+    .checkin-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ci-btn { padding: 6px 12px; border: 1px solid #2a2d30; background: #0c0e0f; color: #e8e4dc; border-radius: 4px; cursor: pointer; font-size: 0.8rem; transition: all 0.2s; font-family: inherit; }
+    .ci-btn:hover { border-color: #d4a847; }
+    .ci-btn.not-started { background: rgba(212,168,71,0.2); border-color: #d4a847; color: #d4a847; }
+    .ci-btn.working { background: rgba(122,170,232,0.2); border-color: #7aaae8; color: #7aaae8; }
+    .ci-btn.real-progress { background: rgba(122,232,154,0.2); border-color: #7ae89a; color: #7ae89a; }
+    .ci-btn.healed { background: rgba(122,232,154,0.3); border-color: #7ae89a; color: #7ae89a; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .dot.green { background: #7ae89a; } .dot.yellow { background: #e8a87a; } .dot.red { background: #e87a7a; } .dot.gold { background: #d4a847; }
+    .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid #333; border-top-color: #d4a847; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .add-btn { width: 100%; padding: 12px; background: #141618; border: 2px dashed #d4a847; color: #d4a847; border-radius: 6px; cursor: pointer; font-weight: 600; font-family: inherit; font-size: 0.9rem; }
+    .add-btn:hover { background: rgba(212,168,71,0.08); }
+    .mb10 { margin-bottom: 10px; } .mb16 { margin-bottom: 16px; } .mb20 { margin-bottom: 20px; }
+    .mt10 { margin-top: 10px; } .mt16 { margin-top: 16px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+    .gratitude-entry { background: #1a1d1f; border: 1px solid #2a2d30; border-radius: 6px; padding: 14px; margin-bottom: 10px; }
+    .gratitude-date { font-size: 0.85rem; color: #888; margin-bottom: 8px; }
+    .gratitude-text { color: #d4a847; font-style: italic; line-height: 1.6; }
+    .tracker-day { background: #1a1d1f; border: 1px solid #2a2d30; border-radius: 6px; padding: 16px; margin-bottom: 14px; }
+    .tracker-day-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .tracker-day-date { font-weight: 600; color: #d4a847; font-size: 1rem; }
+    .tracker-action { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid #1e2124; }
+    .tracker-action:last-child { border-bottom: none; }
+    .tracker-check { width: 22px; height: 22px; min-width: 22px; border-radius: 4px; border: 2px solid #2a2d30; background: #0c0e0f; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #7ae89a; font-size: 14px; margin-top: 2px; }
+    .tracker-check.done { border-color: #7ae89a; background: rgba(122,232,154,0.15); }
+    .tracker-action-text { font-size: 0.88rem; color: #ccc; flex: 1; }
+    .tracker-action-pattern { font-size: 0.75rem; color: #666; margin-top: 2px; }
+    .streak-bar { display: flex; gap: 3px; align-items: center; margin-top: 6px; }
+    .streak-dot { width: 12px; height: 12px; border-radius: 2px; background: #1e2124; }
+    .streak-dot.hit { background: #7ae89a; }
+    .streak-dot.miss { background: #e87a7a; }
+    .streak-dot.today { border: 1px solid #d4a847; }
+    .streak-count { font-size: 0.8rem; color: #7ae89a; font-weight: 600; margin-left: 6px; }
+    .setback-entry { background: rgba(232,122,122,0.08); border: 1px solid rgba(232,122,122,0.2); border-radius: 6px; padding: 14px; margin-bottom: 10px; }
+    .setback-date { font-size: 0.8rem; color: #e87a7a; margin-bottom: 6px; }
+    .setback-text { font-size: 0.9rem; color: #ccc; line-height: 1.6; }
+    .setback-reflect { font-size: 0.85rem; color: #b89ae8; margin-top: 6px; font-style: italic; }
+    .tracker-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <div id="root"><div style="padding:40px;color:#d4a847;font-family:Georgia,serif;font-size:1.4rem;">Loading Common Ground Finder...</div></div>
+  <script type="text/javascript">
+    if (typeof React === 'undefined' || typeof ReactDOM === 'undefined') {
+      document.getElementById('root').innerHTML = '<div style="padding:40px;color:#e87a7a;font-family:system-ui;">ERROR: React failed to load from CDN. Check your internet connection and try again.</div>';
+      throw new Error('React not loaded');
+    }
+    var useState = React.useState;
+    var useEffect = React.useEffect;
+    var useRef = React.useRef;
+
+    /* ══════════════ DATA ══════════════ */
+    const INITIAL_PATTERNS = [
+      { id:1, label:"Raised voices and intimidating presence", cat:"Communication", owner:"chris", sv:90, pr:95,
+        impact: "Creates fear and shuts down real conversation. Tori cannot feel safe when volume rises.",
+        repair: ["Zero raised voices — walk away and cool off first", "No using physical size as pressure"],
+        affirmation: "", progress:"not-started" },
+      { id:2, label:"Arguing instead of listening", cat:"Communication", owner:"chris", sv:88, pr:92,
+        impact: "Tori feels cross-examined in her own home. Her perspective gets debated instead of heard.",
+        repair: ["Listen fully before responding — no rebuttal during", "No cross-examination during emotional conversations"],
+        affirmation: "", progress:"not-started" },
+      { id:3, label:"Sustained coldness and contempt", cat:"Emotional", owner:"chris", sv:85, pr:90,
+        impact: "Daily unkindness erodes the foundation. Neutrality is not enough — warmth is needed.",
+        repair: ["Active daily kindness — not neutrality, actual warmth", "No eye-rolling, sighing, or dismissiveness"],
+        affirmation: "", progress:"not-started" },
+      { id:4, label:"Crossing stated boundaries", cat:"Trust", owner:"chris", sv:88, pr:90,
+        impact: "When a boundary is stated and then crossed, trust breaks. The boundary existed for a reason.",
+        repair: ["A boundary stated once is honored immediately", "No reaching out to Tori's friends about the relationship"],
+        affirmation: "", progress:"not-started" },
+      { id:5, label:"Emotional pressure and intensity", cat:"Emotional", owner:"chris", sv:85, pr:88,
+        impact: "Intensity used to win arguments puts Tori in a position where she has to manage Chris's emotions.",
+        repair: ["If Tori feels pressured, Chris stops and creates space", "Professional support for emotional regulation within 30 days"],
+        affirmation: "", progress:"not-started" },
+      { id:6, label:"Not carrying household weight", cat:"Daily Life", owner:"chris", sv:75, pr:82,
+        impact: "When one person carries the household alone, it builds resentment and exhaustion over years.",
+        repair: ["Chris's areas cleaned daily without being asked", "9/5/2022 responsibilities list as minimum baseline"],
+        affirmation: "", progress:"not-started" },
+      { id:7, label:"Inconsistent parenting presence", cat:"Parenting", owner:"chris", sv:80, pr:85,
+        impact: "Children need to know both parents show up. Dipping out teaches them that presence is optional.",
+        repair: ["Full participation in morning and bedtime routines", "Advance notice if missing a responsibility — no disappearing"],
+        affirmation: "", progress:"not-started" },
+      { id:8, label:"Saying one thing, doing another", cat:"Trust", owner:"chris", sv:88, pr:88,
+        impact: "Promises without follow-through are worse than silence. Trust is built by consistency, not words.",
+        repair: ["When Chris slips, he names it first — before Tori catches it", "No minimizing — own it, correct it"],
+        affirmation: "", progress:"not-started" },
+      { id:9, label:"Externalizing anxiety onto partner", cat:"Emotional", owner:"chris", sv:80, pr:82,
+        impact: "Tori cannot carry Chris's anxiety for him. She has her own. His emotional weight is his to manage.",
+        repair: ["Therapy for anxiety — Chris's to manage, not Tori's to carry", "Name the anxiety rather than externalizing it"],
+        affirmation: "", progress:"not-started" },
+      { id:10, label:"Double standards in expectations", cat:"Communication", owner:"chris", sv:72, pr:75,
+        impact: "Holding your partner to standards you don't meet yourself is fundamentally unfair.",
+        repair: ["Hold self to the same standards applied to Tori", "No stonewalling — name when you will return to the conversation"],
+        affirmation: "", progress:"not-started" },
+    ];
+
+    const CATS = ["Communication","Emotional","Trust","Daily Life","Parenting"];
+    const CAT_COLORS = {
+      Communication: "#7aaae8",
+      Emotional: "#e8a87a",
+      Trust: "#b89ae8",
+      "Daily Life": "#7ae89a",
+      Parenting: "#e8e07a"
+    };
+
+    const SYS = {
+      repair: "You are a compassionate relationship counselor helping a couple rebuild. The husband has acknowledged a pattern of harmful behavior — raised voices, arguing instead of listening, boundary crossing, household neglect, inconsistent parenting. He has deep self-awareness and has committed to change. The wife needs to see sustained behavioral evidence. Both love each other and believe their marriage can work. Generate a repair framework: (1) what healing looks like in the first 30 days, (2) what 90-day progress looks like, (3) what sustained repair looks like at 6-12 months, (4) the 3 most important daily practices for both partners, (5) how to handle setbacks without losing progress. Warm, honest, practical. Under 500 words.",
+      accountability: "You are helping someone write an honest accountability statement to their partner. This is not a legal apology — it is a husband telling his wife: I see what I did, I understand how it felt, and I am committed to doing differently starting today. The tone is earned and genuine — not performed, not defensive, not minimizing. Name each pattern and its real impact. End with a specific commitment, not a general promise. Under 400 words.",
+      affirmation: "You are helping a couple find words of affirmation for each other during a difficult time. Despite a long pattern of hurt, they love each other and believe in their family. Help them express what they value in each other — not in spite of the difficulty, but alongside it. The husband once wrote a love program on his wife's calculator. That person is still here. The wife has held the family together with strength and grace. Honor both. Warm, specific, real. Under 300 words.",
+      understanding: "You are a compassionate counselor helping two people understand each other. Read what each person needs the other to know. Find the common ground — what they both want, what they both fear, what they both value. Name the gap honestly but also name the bridge. These two people love each other. Help them see that. Under 300 words.",
+      conversation: "You are a warm, skilled counselor helping a couple reconnect. They have a history of hurt but also a deep love and a family they both cherish. The husband has committed to an accountability plan. The wife is watching for real change. Your role is not to judge or mediate — it is to help them hear each other, find shared ground, and move toward repair. When they get stuck, gently redirect to what they both want. When they hurt each other, name it without blame. When they show care, honor it. Under 250 words per response.",
+      weeklyReflection: "You are a compassionate accountability partner helping a husband reflect on his week of repair work. He has committed to specific behavior changes. You are reviewing his daily check-in data — which actions he completed, which he missed, and any setbacks he logged. Be honest but encouraging. (1) Name what he did well — be specific. (2) Name what he missed — don't sugarcoat it, but don't shame. (3) If there were setbacks, help him see the pattern and what triggered them. (4) Suggest one concrete focus for next week. (5) End with something genuine and forward-looking. Remember: consistency matters more than perfection. Under 350 words."
+    };
+
+    const CHRIS_DEFAULT = "I know I chose precision over presence. I wrote songs about it — not because I'm performing awareness, but because music is how I process what I can't say right. I am also the person who wrote a love program on your calculator. That person never left. I am not asking you to trust my words. I am asking you to watch my actions, starting today.";
+    const TORI_DEFAULT = "I know you understand what happened. Understanding is not the same as changing. I need to see the pattern break in daily life — not in lyrics, not in this app, but in how you speak to me, how you show up for the kids, how you carry your weight in this home. I love you. That's why I'm still here. But love without safety is not enough.";
+
+    /* ══════════════ HELPERS ══════════════ */
+    function calcRepairProgress(patterns) {
+      if (!patterns || patterns.length === 0) return 0;
+      var healed = patterns.filter(function(p) { return p.progress === "real-progress" || p.progress === "healed"; }).length;
+      return Math.round(healed / patterns.length * 100);
+    }
+
+    function patternSummary(patterns) {
+      return patterns.map(function(p, i) {
+        return (i+1) + ". [" + p.cat + "] " + p.label + " (Progress: " + p.progress + ")\n   Impact: " + p.impact + "\n   Repair: " + p.repair.filter(function(r){return r;}).join("; ");
+      }).join("\n\n");
+    }
+
+    /* ══════════════ PERSISTENCE ══════════════ */
+    function loadJSON(key, fallback) {
+      try { var v = localStorage.getItem("cgf_" + key); return v ? JSON.parse(v) : fallback; }
+      catch(e) { return fallback; }
+    }
+    function saveJSON(key, val) {
+      try { localStorage.setItem("cgf_" + key, JSON.stringify(val)); } catch(e) {}
+    }
+
+    /* ══════════════ FILE EXPORT / IMPORT ══════════════ */
+    function exportAllState(apiKey, patterns, results, chrisUnderstanding, toriUnderstanding, gratitudeLog, checkinLog, setbackLog) {
+      var state = {
+        _version: 5,
+        _exported: new Date().toISOString(),
+        apiKey: apiKey,
+        patterns: patterns,
+        results: results,
+        chrisUnderstanding: chrisUnderstanding,
+        toriUnderstanding: toriUnderstanding,
+        gratitudeLog: gratitudeLog,
+        checkinLog: checkinLog,
+        setbackLog: setbackLog,
+        chats: {
+          conversation: loadJSON("chat_conversation", [])
+        }
+      };
+      var blob = new Blob([JSON.stringify(state, null, 2)], {type: "application/json"});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "cgf-save-" + new Date().toISOString().slice(0,10) + ".json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function importState(file, setApiKey, setPatterns, setResults, setChrisUnderstanding, setToriUnderstanding, setGratitudeLog, setCheckinLog, setSetbackLog) {
+      return new Promise(function(resolve, reject) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          try {
+            var state = JSON.parse(e.target.result);
+            if (state.apiKey) setApiKey(state.apiKey);
+            if (state.patterns) setPatterns(state.patterns);
+            if (state.results) setResults(state.results);
+            if (state.chrisUnderstanding) setChrisUnderstanding(state.chrisUnderstanding);
+            if (state.toriUnderstanding) setToriUnderstanding(state.toriUnderstanding);
+            if (state.gratitudeLog) setGratitudeLog(state.gratitudeLog);
+            if (state.checkinLog) setCheckinLog(state.checkinLog);
+            if (state.setbackLog) setSetbackLog(state.setbackLog);
+            if (state.chats && state.chats.conversation) saveJSON("chat_conversation", state.chats.conversation);
+            // Persist to localStorage
+            if (state.apiKey) saveJSON("apikey", state.apiKey);
+            if (state.patterns) saveJSON("patterns", state.patterns);
+            if (state.results) saveJSON("results", state.results);
+            if (state.chrisUnderstanding) saveJSON("chrisUnderstanding", state.chrisUnderstanding);
+            if (state.toriUnderstanding) saveJSON("toriUnderstanding", state.toriUnderstanding);
+            if (state.gratitudeLog) saveJSON("gratitudeLog", state.gratitudeLog);
+            if (state.checkinLog) saveJSON("checkinLog", state.checkinLog);
+            if (state.setbackLog) saveJSON("setbackLog", state.setbackLog);
+            resolve("Loaded save from " + (state._exported || "unknown date"));
+          } catch(err) { reject("Invalid save file: " + err.message); }
+        };
+        reader.onerror = function() { reject("Could not read file"); };
+        reader.readAsText(file);
+      });
+    }
+
+    /* ══════════════ API ══════════════ */
+    async function callAI(apiKey, systemPrompt, userMessage) {
+      var response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": apiKey,
+          "anthropic-version": "2023-06-01",
+          "anthropic-dangerous-direct-browser-access": "true"
+        },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 2048,
+          system: systemPrompt,
+          messages: [{ role: "user", content: userMessage }],
+        }),
+      });
+      if (!response.ok) {
+        var errText = await response.text();
+        throw new Error("API " + response.status + ": " + errText.slice(0, 300));
+      }
+      var data = await response.json();
+      if (data.error) throw new Error(data.error.message);
+      if (!data.content || !data.content[0]) throw new Error("No content in API response");
+      return data.content[0].text;
+    }
+
+    /* ══════════════ COMPONENTS ══════════════ */
+
+    function AnalysisButton({label, apiKey, sysPrompt, userMsg, resultKey, results, setResults}) {
+      var [loading, setLoading] = useState(false);
+      var [error, setError] = useState("");
+      var [showPrompt, setShowPrompt] = useState(false);
+
+      var run = async function() {
+        if (!apiKey) { alert("Please set your API key in the Setup tab first."); return; }
+        setLoading(true); setError("");
+        try {
+          var res = await callAI(apiKey, sysPrompt, userMsg);
+          var next = Object.assign({}, results);
+          next[resultKey] = res;
+          setResults(next);
+        } catch(e) { setError(e.message); }
+        setLoading(false);
+      };
+
+      return React.createElement("div", null,
+        React.createElement("div", {className:"flex flex-wrap mb10"},
+          React.createElement("button", {className:"btn", disabled:loading, onClick:run},
+            loading ? React.createElement("span", null, React.createElement("span",{className:"spinner"}), " Generating...") : label
+          ),
+          React.createElement("button", {className:"btn ghost sm", onClick:function(){setShowPrompt(!showPrompt);}},
+            showPrompt ? "Hide Prompt" : "Show Prompt"
+          ),
+          results[resultKey] ? React.createElement("button", {className:"btn ghost sm", onClick:function(){
+            var next = Object.assign({}, results); next[resultKey] = ""; setResults(next);
+          }}, "Clear") : null
+        ),
+        showPrompt ? React.createElement("div", {className:"prompt-box"},
+          "SYSTEM:\n" + sysPrompt + "\n\nUSER:\n" + userMsg
+        ) : null,
+        error ? React.createElement("div", {className:"error-box"}, "Error: " + error) : null,
+        results[resultKey] ? React.createElement("div", {className:"result-box"}, results[resultKey]) : null
+      );
+    }
+
+    function ChatModule({apiKey, sysPrompt, chatKey}) {
+      var [msgs, setMsgs] = useState(function(){ return loadJSON("chat_"+chatKey, []); });
+      var [inp, setInp] = useState("");
+      var [loading, setLoading] = useState(false);
+      var endRef = useRef(null);
+
+      useEffect(function(){ if(endRef.current) endRef.current.scrollIntoView({behavior:"smooth"}); }, [msgs]);
+
+      var send = async function() {
+        if (!inp.trim() || loading || !apiKey) return;
+        var next = msgs.concat([{role:"user", content:inp.trim()}]);
+        setMsgs(next); setInp(""); setLoading(true);
+        try {
+          var history = next.map(function(m){return m.role + ": " + m.content;}).join("\n\n");
+          var reply = await callAI(apiKey, sysPrompt, history);
+          var updated = next.concat([{role:"assistant", content:reply}]);
+          setMsgs(updated);
+          saveJSON("chat_"+chatKey, updated);
+        } catch(e) {
+          var errMsgs = next.concat([{role:"assistant", content:"Error: " + e.message}]);
+          setMsgs(errMsgs);
+        }
+        setLoading(false);
+      };
+
+      var clearChat = function() {
+        if (confirm("Clear this conversation?")) { setMsgs([]); saveJSON("chat_"+chatKey, []); }
+      };
+
+      return React.createElement("div", null,
+        React.createElement("div", {className:"chat-box"},
+          React.createElement("div", {className:"chat-msgs"},
+            msgs.length === 0 ? React.createElement("div", {style:{color:"#555",textAlign:"center",marginTop:40}}, "Start a conversation below...") : null,
+            msgs.map(function(m, i) {
+              return React.createElement("div", {key:i, className:"chat-msg " + m.role},
+                React.createElement("div", {className:"chat-bbl"}, m.content)
+              );
+            }),
+            loading ? React.createElement("div", {style:{color:"#555",fontSize:"0.85rem"}}, React.createElement("span",{className:"spinner"}), " Thinking...") : null,
+            React.createElement("div", {ref:endRef})
+          ),
+          React.createElement("div", {className:"chat-input"},
+            React.createElement("input", {type:"text", value:inp, placeholder:"Type your message...", disabled:!apiKey||loading,
+              onChange:function(e){setInp(e.target.value);},
+              onKeyDown:function(e){if(e.key==="Enter"){e.preventDefault();send();}}
+            }),
+            React.createElement("button", {className:"btn", disabled:!apiKey||loading||!inp.trim(), onClick:send}, "Send")
+          )
+        ),
+        React.createElement("button", {className:"btn ghost sm mt10", onClick:clearChat}, "Clear conversation")
+      );
+    }
+
+    /* ══════════════ APP ══════════════ */
+    function App() {
+      var [tab, setTab] = useState("setup");
+      var [apiKey, setApiKey] = useState(function(){ return loadJSON("apikey",""); });
+      var [patterns, setPatterns] = useState(function(){ return loadJSON("patterns", INITIAL_PATTERNS); });
+      var [results, setResults] = useState(function(){ return loadJSON("results", {}); });
+      var [chrisUnderstanding, setChrisUnderstanding] = useState(function(){ return loadJSON("chrisUnderstanding", CHRIS_DEFAULT); });
+      var [toriUnderstanding, setToriUnderstanding] = useState(function(){ return loadJSON("toriUnderstanding", TORI_DEFAULT); });
+      var [gratitudeLog, setGratitudeLog] = useState(function(){ return loadJSON("gratitudeLog", []); });
+      var [checkinLog, setCheckinLog] = useState(function(){ return loadJSON("checkinLog", []); });
+      var [setbackLog, setSetbackLog] = useState(function(){ return loadJSON("setbackLog", []); });
+      var [saveStatus, setSaveStatus] = useState("");
+      var [importMsg, setImportMsg] = useState("");
+      var fileInputRef = useRef(null);
+
+      // Auto-save all state to localStorage
+      var saveTimer = useRef(null);
+      useEffect(function(){
+        if(saveTimer.current) clearTimeout(saveTimer.current);
+        saveTimer.current = setTimeout(function(){
+          saveJSON("apikey", apiKey);
+          saveJSON("patterns", patterns);
+          saveJSON("results", results);
+          saveJSON("chrisUnderstanding", chrisUnderstanding);
+          saveJSON("toriUnderstanding", toriUnderstanding);
+          saveJSON("gratitudeLog", gratitudeLog);
+          saveJSON("checkinLog", checkinLog);
+          saveJSON("setbackLog", setbackLog);
+          saveJSON("lastSaved", new Date().toISOString());
+          setSaveStatus("Saved " + new Date().toLocaleTimeString());
+        }, 800);
+        return function(){ clearTimeout(saveTimer.current); };
+      }, [apiKey, patterns, results, chrisUnderstanding, toriUnderstanding, gratitudeLog, checkinLog, setbackLog]);
+
+      var handleExport = function() {
+        exportAllState(apiKey, patterns, results, chrisUnderstanding, toriUnderstanding, gratitudeLog, checkinLog, setbackLog);
+        setSaveStatus("Exported to file " + new Date().toLocaleTimeString());
+      };
+
+      var handleImport = function(e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        importState(file, setApiKey, setPatterns, setResults, setChrisUnderstanding, setToriUnderstanding, setGratitudeLog, setCheckinLog, setSetbackLog)
+          .then(function(msg) { setImportMsg(msg); setSaveStatus("Imported!"); })
+          .catch(function(err) { setImportMsg("Error: " + err); });
+        if (fileInputRef.current) fileInputRef.current.value = "";
+      };
+
+      var repairProgress = calcRepairProgress(patterns);
+      var lastSaved = loadJSON("lastSaved", null);
+
+      var TABS = [
+        {id:"setup", label:"Setup"},
+        {id:"hurt", label:"Understanding Our Hurt"},
+        {id:"repair", label:"Repair Framework"},
+        {id:"accountability", label:"Accountability & Affirmation"},
+        {id:"understanding", label:"Understanding Each Other"},
+        {id:"conversation", label:"Our Conversation"},
+        {id:"tracker", label:"Accountability Tracker"},
+        {id:"gratitude", label:"Progress & Gratitude"},
+      ];
+
+      // ─── RENDER ───
+      var hiddenFileInput = React.createElement("input", {
+        ref:fileInputRef, type:"file", accept:".json", style:{display:"none"},
+        onChange:handleImport
+      });
+
+      var header = React.createElement("div", {className:"header"},
+        React.createElement("div", null,
+          React.createElement("h1", null, "Common Ground Finder"),
+          React.createElement("div", {className:"header-sub"}, "Rebuilding Together · 2026")
+        ),
+        React.createElement("div", {className:"score-badge"},
+          React.createElement("div", {className:"score-num " + (repairProgress < 33 ? "low" : repairProgress < 67 ? "mid" : "high")}, repairProgress + "%"),
+          React.createElement("div", {className:"score-lbl"}, "Repair Progress")
+        )
+      );
+
+      var tabNav = React.createElement("div", {className:"tabs"},
+        TABS.map(function(t) {
+          return React.createElement("button", {
+            key:t.id, className:"tab" + (tab === t.id ? " active" : ""),
+            onClick:function(){setTab(t.id);}
+          }, t.label);
+        })
+      );
+
+      var content;
+
+      if (tab === "setup") {
+        content = React.createElement("div", null,
+          React.createElement("h2", {className:"tab-title"}, "Setup"),
+          React.createElement("p", {className:"tab-desc"}, "Common Ground Finder helps you and your partner rebuild connection through honest accountability, shared understanding, and care. Your data stays on your device."),
+          React.createElement("div", {className:"card"},
+            React.createElement("h3", {style:{marginBottom:10}}, "API Key"),
+            React.createElement("input", {
+              type:"password", placeholder:"Paste your Anthropic API key here", value:apiKey,
+              onChange:function(e){setApiKey(e.target.value);}
+            }),
+            React.createElement("div", {style:{marginTop:10, fontSize:"0.85rem", color:"#888"}}, "Get your API key from console.anthropic.com")
+          ),
+          React.createElement("div", {className:"card"},
+            React.createElement("h3", {style:{marginBottom:10}}, "Data Management"),
+            React.createElement("div", {className:"flex flex-wrap mb20"},
+              React.createElement("button", {className:"btn", onClick:handleExport}, "Export Save"),
+              React.createElement("button", {className:"btn ghost", onClick:function(){fileInputRef.current && fileInputRef.current.click();}}, "Import Save")
+            ),
+            hiddenFileInput,
+            importMsg ? React.createElement("div", {className:"result-box"}, importMsg) : null
+          ),
+          React.createElement("div", {className:"card"},
+            React.createElement("h3", {style:{marginBottom:10}}, "Status"),
+            React.createElement("div", {style:{color:"#888", fontSize:"0.9rem"}}, saveStatus || "Ready")
+          )
+        );
+      }
+
+      else if (tab === "hurt") {
+        content = React.createElement("div", null,
+          React.createElement("h2", {className:"tab-title"}, "Understanding Our Hurt"),
+          React.createElement("div", {className:"banner gold"},"We are here because we believe our family is worth fighting for. This is the beginning of repair, not a verdict."),
+          React.createElement("div", {className:"card"},
+            React.createElement("h3", {style:{marginBottom:16}}, "What We Both Carry"),
+            React.createElement("div", {className:"mb20"},
+              React.createElement("label", {style:{display:"block", marginBottom:8, fontWeight:600}}, "What Chris carries into this process"),
+              React.createElement("textarea", {
+                value:patterns.find(function(p){return p.id===999;}) ? patterns.find(function(p){return p.id===999;}).chrisCarries : "I know I chose precision over presence. I know the pattern. I have not yet matched that awareness with sustained change. I am here to begin.",
+                onChange:function(e) {
+                  var next = patterns.slice();
+                  var carries = next.find(function(p){return p.id===999;});
+                  if (!carries) { carries = {id:999, chrisCarries:"", toriCarries:""}; next.push(carries); }
+                  carries.chrisCarries = e.target.value;
+                  setPatterns(next);
+                }
+              })
+            ),
+            React.createElement("div", null,
+              React.createElement("label", {style:{display:"block", marginBottom:8, fontWeight:600}}, "What Tori carries into this process"),
+              React.createElement("textarea", {
+                value:patterns.find(function(p){return p.id===999;}) ? patterns.find(function(p){return p.id===999;}).toriCarries : "I have held this family together through years of hurt. I need to see real change — not awareness, not promises, but daily different behavior. I am here to see if that's possible.",
+                onChange:function(e) {
+                  var next = patterns.slice();
+                  var carries = next.find(function(p){return p.id===999;});
+                  if (!carries) { carries = {id:999, chrisCarries:"", toriCarries:""}; next.push(carries); }
+                  carries.toriCarries = e.target.value;
+                  setPatterns(next);
+                }
+              })
+            )
+          ),
+          React.createElement("div", {className:"card"},
+            React.createElement("h3", {style:{marginBottom:16}}, "Patterns & Impact"),
+            patterns.filter(function(p){return p.id !== 999;}).map(function(p) {
+              return React.createElement("div", {key:p.id, className:"pattern-card"},
+                React.createElement("div", {className:"flex mb10"},
+                  React.createElement("input", {
+                    type:"text", value:p.label, placeholder:"Pattern",
+                    onChange:function(e) {
+                      var next = patterns.slice();
+                      var idx = next.findIndex(function(x){return x.id===p.id;});
+                      next[idx].label = e.target.value;
+                      setPatterns(next);
+                    }
+                  }),
+                  React.createElement("select", {
+                    value:p.cat, style:{width:"auto", minWidth:"100px"},
+                    onChange:function(e) {
+                      var next = patterns.slice();
+                      var idx = next.findIndex(function(x){return x.id===p.id;});
+                      next[idx].cat = e.target.value;
+                      setPatterns(next);
+                    }
+                  },
+                    CATS.map(function(c) { return React.createElement("option", {key:c, value:c}, c); })
+                  )
+                ),
+                React.createElement("span", {className:"cat-badge cat-" + p.cat.replace(/ /g, "")}, p.cat),
+                React.createElement("div", {className:"mb10 mt10"},
+                  React.createElement("label", {style:{display:"block", marginBottom:6, fontSize:"0.85rem", fontWeight:600}}, "Impact (what it feels like)"),
+                  React.createElement("textarea", {
+                    value:p.impact,
+                    onChange:function(e) {
+                      var next = patterns.slice();
+                      var idx = next.findIndex(function(x){return x.id===p.id;});
+                      next[idx].impact = e.target.value;
+                      setPatterns(next);
+                    }
+                  })
+                ),
+                React.createElement("div", {className:"mb10"},
+                  React.createElement("label", {style:{display:"block", marginBottom:6, fontSize:"0.85rem", fontWeight:600}}, "Repair actions"),
+                  p.repair.map(function(r, i) {
+                    return React.createElement("div", {key:i, className:"flex mb10"},
+                      React.createElement("input", {
+                        type:"text", value:r, placeholder:"Action",
+                        onChange:function(e) {
+                          var next = patterns.slice();
+                          var idx = next.findIndex(function(x){return x.id===p.id;});
+                          next[idx].repair[i] = e.target.value;
+                          setPatterns(next);
+                        }
+                      }),
+                      React.createElement("button", {className:"btn danger sm", onClick:function() {
+                        var next = patterns.slice();
+                        var idx = next.findIndex(function(x){return x.id===p.id;});
+                        next[idx].repair.splice(i, 1);
+                        setPatterns(next);
+                      }}, "✕")
+                    );
+                  }),
+                  React.createElement("button", {className:"add-btn", onClick:function() {
+                    var next = patterns.slice();
+                    var idx = next.findIndex(function(x){return x.id===p.id;});
+                    next[idx].repair.push("");
+                    setPatterns(next);
+                  }}, "+ Add Repair Action")
+                ),
+                React.createElement("div", {className:"mb10"},
+                  React.createElement("label", {style:{display:"block", marginBottom:6, fontSize:"0.85rem", fontWeight:600}}, "Affirmation (what I appreciate despite this)"),
+                  React.createElement("textarea", {
+                    value:p.affirmation,
+                    onChange:function(e) {
+                      var next = patterns.slice();
+                      var idx = next.findIndex(function(x){return x.id===p.id;});
+                      next[idx].affirmation = e.target.value;
+                      setPatterns(next);
+                    }
+                  })
+                ),
+                React.createElement("div", {className:"mb10"},
+                  React.createElement("label", {style:{display:"block", marginBottom:6, fontSize:"0.85rem", fontWeight:600}}, "Healing progress"),
+                  React.createElement("div", {className:"checkin-btns"},
+                    ["not-started", "working", "real-progress", "healed"].map(function(st) {
+                      var labels = {
+                        "not-started": "Not Started",
+                        "working": "Working On It",
+                        "real-progress": "Real Progress",
+                        "healed": "Healed"
+                      };
+                      return React.createElement("button", {
+                        key:st, className:"ci-btn " + st,
+                        onClick:function() {
+                          var next = patterns.slice();
+                          var idx = next.findIndex(function(x){return x.id===p.id;});
+                          next[idx].progress = st;
+                          setPatterns(next);
+                        }
+                      }, labels[st]);
+                    })
+                  )
+                ),
+                React.createElement("div", {className:"slider-row"},
+                  React.createElement("div", {className:"slider-hd"},
+                    React.createElement("label", null, "Severity"),
+                    React.createElement("span", null, p.sv + "%")
+                  ),
+                  React.createElement("input", {type:"range", min:0, max:100, value:p.sv,
+                    onChange:function(e) {
+                      var next = patterns.slice();
+                      var idx = next.findIndex(function(x){return x.id===p.id;});
+                      next[idx].sv = parseInt(e.target.value);
+                      setPatterns(next);
+                    }
+                  })
+                ),
+                React.createElement("div", {className:"slider-row"},
+                  React.createElement("div", {className:"slider-hd"},
+                    React.createElement("label", null, "Priority"),
+                    React.createElement("span", null, p.pr + "%")
+                  ),
+                  React.createElement("input", {type:"range", min:0, max:100, value:p.pr,
+                    onChange:function(e) {
+                      var next = patterns.slice();
+                      var idx = next.findIndex(function(x){return x.id===p.id;});
+                      next[idx].pr = parseInt(e.target.value);
+                      setPatterns(next);
+                    }
+                  })
+                )
+              );
+            })
+          )
+        );
+      }
+
+      else if (tab === "repair") {
+        var repairSummary = patternSummary(patterns.filter(function(p){return p.id!==999;}));
+        content = React.createElement("div", null,
+          React.createElement("h2", {className:"tab-title"}, "Repair Framework"),
+          React.createElement("p", {className:"tab-desc"}, "A step-by-step healing plan based on your acknowledged patterns and repair commitments."),
+          React.createElement("div", {className:"grid3"},
+            React.createElement("div", {className:"stat-card"},
+              React.createElement("div", {className:"stat-val"}, patterns.filter(function(p){return p.id!==999;}).length),
+              React.createElement("div", {className:"stat-lbl"}, "Patterns Acknowledged")
+            ),
+            React.createElement("div", {className:"stat-card"},
+              React.createElement("div", {className:"stat-val"}, patterns.filter(function(p){return p.id!==999;}).reduce(function(s,p){return s + p.repair.length;}, 0)),
+              React.createElement("div", {className:"stat-lbl"}, "Repair Actions")
+            ),
+            React.createElement("div", {className:"stat-card"},
+              React.createElement("div", {className:"stat-val"}, patterns.filter(function(p){return p.id!==999&&(p.progress==="real-progress"||p.progress==="healed");}).length),
+              React.createElement("div", {className:"stat-lbl"}, "Making Progress")
+            )
+          ),
+          React.createElement(AnalysisButton, {
+            label: "Generate Repair Framework",
+            apiKey: apiKey,
+            sysPrompt: SYS.repair,
+            userMsg: "Here are our patterns and repair actions:\n\n" + repairSummary,
+            resultKey: "repair",
+            results: results,
+            setResults: setResults
+          })
+        );
+      }
+
+      else if (tab === "accountability") {
+        var patternList = patterns.filter(function(p){return p.id!==999;}).map(function(p) {
+          return p.label + ": " + p.impact;
+        }).join("\n\n");
+        content = React.createElement("div", null,
+          React.createElement("h2", {className:"tab-title"}, "Accountability & Affirmation"),
+          React.createElement("p", {className:"tab-desc"}, "Honest acknowledgment and appreciation for each other."),
+          React.createElement("div", {className:"card"},
+            React.createElement("h3", {style:{marginBottom:16}}, "A. Accountability"),
+            React.createElement("p", {style:{marginBottom:16, fontSize:"0.9rem", color:"#888"}}, "A genuine statement of what you see, what you understand, and what you're committing to.")
+          ),
+          React.createElement(AnalysisButton, {
+            label: "Generate Accountability Statement",
+            apiKey: apiKey,
+            sysPrompt: SYS.accountability,
+            userMsg: "Here is what Chris is acknowledging. These are the patterns and their impacts:\n\n" + patternList,
+            resultKey: "accountability",
+            results: results,
+            setResults: setResults
+          }),
+          React.createElement("div", {className:"card",style:{marginTop:30}},
+            React.createElement("h3", {style:{marginBottom:16}}, "B. Affirmation"),
+            React.createElement("p", {style:{marginBottom:16, fontSize:"0.9rem", color:"#888"}}, "What you value in each other despite the difficulty.")
+          ),
+          React.createElement(AnalysisButton, {
+            label: "Generate Affirmation",
+            apiKey: apiKey,
+            sysPrompt: SYS.affirmation,
+            userMsg: "Here are affirmations from the patterns and repair work:\n\n" + patterns.filter(function(p){return p.id!==999&&p.affirmation;}).map(function(p){return p.label + ": " + p.affirmation;}).join("\n\n"),
+            resultKey: "affirmation",
+            results: results,
+            setResults: setResults
+          })
+        );
+      }
+
+      else if (tab === "understanding") {
+        content = React.createElement("div", null,
+          React.createElement("h2", {className:"tab-title"}, "Understanding Each Other"),
+          React.createElement("p", {className:"tab-desc"}, "What you each need the other to know."),
+          React.createElement("div", {className:"two-col"},
+            React.createElement("div", {className:"card"},
+              React.createElement("h3", {style:{marginBottom:10}}, "What Chris needs you to know"),
+              React.createElement("textarea", {
+                value:chrisUnderstanding,
+                onChange:function(e){setChrisUnderstanding(e.target.value);}
+              })
+            ),
+            React.createElement("div", {className:"card"},
+              React.createElement("h3", {style:{marginBottom:10}}, "What Tori needs you to know"),
+              React.createElement("textarea", {
+                value:toriUnderstanding,
+                onChange:function(e){setToriUnderstanding(e.target.value);}
+              })
+            )
+          ),
+          React.createElement(AnalysisButton, {
+            label: "Help us understand each other",
+            apiKey: apiKey,
+            sysPrompt: SYS.understanding,
+            userMsg: "Chris says:\n" + chrisUnderstanding + "\n\nTori says:\n" + toriUnderstanding,
+            resultKey: "understanding",
+            results: results,
+            setResults: setResults
+          })
+        );
+      }
+
+      else if (tab === "conversation") {
+        content = React.createElement("div", null,
+          React.createElement("h2", {className:"tab-title"}, "Our Conversation"),
+          React.createElement("p", {className:"tab-desc"}, "A shared space to talk, listen, and work through repair together."),
+          React.createElement(ChatModule, {
+            apiKey: apiKey,
+            sysPrompt: SYS.conversation,
+            chatKey: "conversation"
+          })
+        );
+      }
+
+      else if (tab === "tracker") {
+        var today = new Date().toISOString().slice(0,10);
+        var allActions = [];
+        patterns.filter(function(p){return p.id!==999;}).forEach(function(p) {
+          p.repair.forEach(function(r, ri) {
+            if (r.trim()) allActions.push({patternId:p.id, patternLabel:p.label, actionIdx:ri, action:r, cat:p.cat});
+          });
+        });
+
+        // Get or create today's checkin
+        var todayCheckin = checkinLog.find(function(c){return c.date === today;});
+        var todayCompleted = todayCheckin ? todayCheckin.completed : [];
+
+        var toggleAction = function(actionKey) {
+          var next = checkinLog.slice();
+          var existing = next.find(function(c){return c.date === today;});
+          if (!existing) {
+            existing = {date: today, completed: []};
+            next.unshift(existing);
+          }
+          var idx = existing.completed.indexOf(actionKey);
+          if (idx >= 0) { existing.completed.splice(idx, 1); }
+          else { existing.completed.push(actionKey); }
+          setCheckinLog(next);
+        };
+
+        // Calculate streak for today
+        var calcStreak = function() {
+          var streak = 0;
+          var sorted = checkinLog.slice().sort(function(a,b){return b.date.localeCompare(a.date);});
+          for (var i = 0; i < sorted.length; i++) {
+            var d = sorted[i];
+            var expected = new Date();
+            expected.setDate(expected.getDate() - i);
+            var expStr = expected.toISOString().slice(0,10);
+            if (d.date !== expStr) break;
+            if (d.completed.length > 0) streak++;
+            else break;
+          }
+          return streak;
+        };
+
+        // Last 7 days for streak visualization
+        var last7 = [];
+        for (var di = 6; di >= 0; di--) {
+          var d = new Date();
+          d.setDate(d.getDate() - di);
+          var ds = d.toISOString().slice(0,10);
+          var dayLog = checkinLog.find(function(c){return c.date === ds;});
+          var pct = 0;
+          if (dayLog && allActions.length > 0) {
+            pct = Math.round(dayLog.completed.length / allActions.length * 100);
+          }
+          last7.push({date:ds, dayName:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()], pct:pct, isToday: ds === today});
+        }
+
+        var currentStreak = calcStreak();
+        var todayPct = allActions.length > 0 ? Math.round(todayCompleted.length / allActions.length * 100) : 0;
+        var totalCheckins = checkinLog.filter(function(c){return c.completed.length > 0;}).length;
+
+        // Build weekly summary for AI
+        var buildWeeklySummary = function() {
+          var lines = [];
+          var last7logs = checkinLog.slice(0, 7);
+          last7logs.forEach(function(day) {
+            var completed = day.completed.map(function(key) {
+              var parts = key.split("_");
+              var pId = parseInt(parts[0]);
+              var p = patterns.find(function(x){return x.id===pId;});
+              var aIdx = parseInt(parts[1]);
+              return p ? (p.repair[aIdx] || key) : key;
+            });
+            lines.push(day.date + ": Completed " + completed.length + "/" + allActions.length + " actions" + (completed.length > 0 ? " (" + completed.join("; ") + ")" : ""));
+          });
+          var recentSetbacks = setbackLog.slice(0, 5).map(function(s) {
+            return s.date + ": " + s.what + (s.reflection ? " — Reflection: " + s.reflection : "");
+          });
+          return "DAILY CHECK-INS (last 7 days):\n" + (lines.length > 0 ? lines.join("\n") : "No check-ins yet") +
+            "\n\nSETBACKS:\n" + (recentSetbacks.length > 0 ? recentSetbacks.join("\n") : "None logged") +
+            "\n\nCURRENT STREAK: " + currentStreak + " days" +
+            "\n\nPATTERNS:\n" + patternSummary(patterns.filter(function(p){return p.id!==999;}));
+        };
+
+        content = React.createElement("div", null,
+          React.createElement("h2", {className:"tab-title"}, "Accountability Tracker"),
+          React.createElement("p", {className:"tab-desc"}, "Daily check-ins on your repair commitments. Consistency matters more than perfection."),
+
+          // Summary cards
+          React.createElement("div", {className:"tracker-summary"},
+            React.createElement("div", {className:"stat-card"},
+              React.createElement("div", {className:"stat-val"}, currentStreak),
+              React.createElement("div", {className:"stat-lbl"}, "Day Streak")
+            ),
+            React.createElement("div", {className:"stat-card"},
+              React.createElement("div", {className:"stat-val"}, todayPct + "%"),
+              React.createElement("div", {className:"stat-lbl"}, "Today")
+            ),
+            React.createElement("div", {className:"stat-card"},
+              React.createElement("div", {className:"stat-val"}, totalCheckins),
+              React.createElement("div", {className:"stat-lbl"}, "Days Checked In")
+            ),
+            React.createElement("div", {className:"stat-card"},
+              React.createElement("div", {className:"stat-val"}, setbackLog.length),
+              React.createElement("div", {className:"stat-lbl"}, "Setbacks Logged")
+            )
+          ),
+
+          // 7-day streak bar
+          React.createElement("div", {className:"card"},
+            React.createElement("h3", {style:{marginBottom:12}}, "Last 7 Days"),
+            React.createElement("div", {className:"streak-bar"},
+              last7.map(function(day) {
+                var cls = "streak-dot" + (day.pct >= 50 ? " hit" : day.pct > 0 ? " hit" : " miss") + (day.isToday ? " today" : "");
+                return React.createElement("div", {key:day.date, style:{textAlign:"center", flex:1}},
+                  React.createElement("div", {className:cls, style:{width:"100%", height:12, borderRadius:3, marginBottom:4}}),
+                  React.createElement("div", {style:{fontSize:"0.7rem", color: day.isToday ? "#d4a847" : "#666"}}, day.dayName),
+                  React.createElement("div", {style:{fontSize:"0.65rem", color: day.pct > 0 ? "#7ae89a" : "#444"}}, day.pct > 0 ? day.pct + "%" : "—")
+                );
+              })
+            )
+          ),
+
+          // Today's check-in
+          React.createElement("div", {className:"card"},
+            React.createElement("h3", {style:{marginBottom:4}}, "Today's Check-In"),
+            React.createElement("div", {style:{fontSize:"0.85rem", color:"#888", marginBottom:14}}, today + " · " + todayCompleted.length + " of " + allActions.length + " completed"),
+            allActions.length === 0 ?
+              React.createElement("div", {style:{color:"#666", padding:20, textAlign:"center"}}, "No repair actions defined yet. Add them in the Understanding Our Hurt tab.") :
+              allActions.map(function(a) {
+                var key = a.patternId + "_" + a.actionIdx;
+                var done = todayCompleted.indexOf(key) >= 0;
+                return React.createElement("div", {key:key, className:"tracker-action"},
+                  React.createElement("div", {
+                    className:"tracker-check" + (done ? " done" : ""),
+                    onClick:function(){ toggleAction(key); }
+                  }, done ? "✓" : ""),
+                  React.createElement("div", {style:{flex:1}},
+                    React.createElement("div", {className:"tracker-action-text"}, a.action),
+                    React.createElement("div", {className:"tracker-action-pattern"}, a.patternLabel + " · " + a.cat)
+                  )
+                );
+              })
+          ),
+
+          // Log a setback
+          React.createElement("div", {className:"card"},
+            React.createElement("h3", {style:{marginBottom:12}}, "Log a Setback"),
+            React.createElement("p", {style:{fontSize:"0.85rem", color:"#888", marginBottom:12}}, "Setbacks are part of repair. Naming them honestly builds trust faster than hiding them."),
+            React.createElement("textarea", {
+              id:"setbackWhat",
+              placeholder:"What happened? Be specific and honest.",
+              style:{marginBottom:10}
+            }),
+            React.createElement("textarea", {
+              id:"setbackReflect",
+              placeholder:"What triggered it? What will you do differently next time? (optional)",
+              style:{marginBottom:10, minHeight:60}
+            }),
+            React.createElement("button", {className:"btn", onClick:function() {
+              var whatEl = document.getElementById("setbackWhat");
+              var reflectEl = document.getElementById("setbackReflect");
+              if (!whatEl.value.trim()) { alert("Please describe what happened."); return; }
+              var entry = {
+                date: new Date().toISOString().slice(0,10),
+                time: new Date().toLocaleTimeString(),
+                what: whatEl.value.trim(),
+                reflection: reflectEl.value.trim()
+              };
+              var next = setbackLog.slice();
+              next.unshift(entry);
+              setSetbackLog(next);
+              whatEl.value = "";
+              reflectEl.value = "";
+            }}, "Save Setback")
+          ),
+
+          // Recent setbacks
+          setbackLog.length > 0 ? React.createElement("div", {className:"card"},
+            React.createElement("h3", {style:{marginBottom:12}}, "Recent Setbacks"),
+            setbackLog.slice(0, 5).map(function(s, i) {
+              return React.createElement("div", {key:i, className:"setback-entry"},
+                React.createElement("div", {className:"setback-date"}, s.date + " at " + s.time),
+                React.createElement("div", {className:"setback-text"}, s.what),
+                s.reflection ? React.createElement("div", {className:"setback-reflect"}, "Reflection: " + s.reflection) : null
+              );
+            })
+          ) : null,
+
+          // Weekly AI Reflection
+          React.createElement("div", {className:"card", style:{marginTop:20}},
+            React.createElement("h3", {style:{marginBottom:12}}, "Weekly Reflection"),
+            React.createElement("p", {style:{fontSize:"0.85rem", color:"#888", marginBottom:12}}, "Get an honest AI-assisted reflection on your week of accountability work."),
+            React.createElement(AnalysisButton, {
+              label: "Generate Weekly Reflection",
+              apiKey: apiKey,
+              sysPrompt: SYS.weeklyReflection,
+              userMsg: buildWeeklySummary(),
+              resultKey: "weeklyReflection",
+              results: results,
+              setResults: setResults
+            })
+          )
+        );
+      }
+
+      else if (tab === "gratitude") {
+        content = React.createElement("div", null,
+          React.createElement("h2", {className:"tab-title"}, "Progress & Gratitude"),
+          React.createElement("p", {className:"tab-desc"}, "Track accountability and grow in appreciation."),
+          React.createElement("div", {className:"card"},
+            React.createElement("h3", {style:{marginBottom:16}}, "A. Accountability Check-In"),
+            patterns.filter(function(p){return p.id!==999;}).map(function(p) {
+              return React.createElement("div", {key:p.id, className:"checkin-item"},
+                React.createElement("div", {className:"checkin-lbl"}, p.label),
+                React.createElement("div", {className:"checkin-btns"},
+                  ["not-started", "working", "real-progress", "healed"].map(function(st) {
+                    var labels = {
+                      "not-started": "Not Started",
+                      "working": "Working On It",
+                      "real-progress": "Real Progress",
+                      "healed": "Healed"
+                    };
+                    return React.createElement("button", {
+                      key:st, className:"ci-btn " + st + (p.progress === st ? " active" : ""),
+                      onClick:function() {
+                        var next = patterns.slice();
+                        var idx = next.findIndex(function(x){return x.id===p.id;});
+                        next[idx].progress = st;
+                        setPatterns(next);
+                      }
+                    }, labels[st]);
+                  })
+                )
+              );
+            })
+          ),
+          React.createElement("div", {className:"card",style:{marginTop:30}},
+            React.createElement("h3", {style:{marginBottom:16}}, "B. Gratitude Log"),
+            React.createElement("div", {className:"mb20"},
+              React.createElement("label", {style:{display:"block", marginBottom:6, fontWeight:600}}, "Something I'm grateful for about my partner"),
+              React.createElement("input", {type:"text", id:"gratPartner", placeholder:"What do you appreciate today?"}),
+              React.createElement("label", {style:{display:"block", marginBottom:6, fontWeight:600, marginTop:10}}, "Something I'm grateful for about our family"),
+              React.createElement("input", {type:"text", id:"gratFamily", placeholder:"What do you appreciate about your family today?"}),
+              React.createElement("button", {className:"btn", onClick:function() {
+                var pInput = document.getElementById("gratPartner");
+                var fInput = document.getElementById("gratFamily");
+                if (!pInput.value && !fInput.value) { alert("Please write something."); return; }
+                var entry = {
+                  date: new Date().toLocaleDateString(),
+                  partner: pInput.value,
+                  family: fInput.value
+                };
+                var next = gratitudeLog.slice();
+                next.unshift(entry);
+                setGratitudeLog(next);
+                pInput.value = "";
+                fInput.value = "";
+              }}, "Save Gratitude")
+            ),
+            React.createElement("div", null,
+              React.createElement("h4", {style:{marginBottom:12}}, "Last 7 Entries"),
+              gratitudeLog.slice(0, 7).length === 0 ? React.createElement("div", {style:{color:"#666"}}, "No entries yet. Start by adding your first gratitude.") : null,
+              gratitudeLog.slice(0, 7).map(function(entry, i) {
+                return React.createElement("div", {key:i, className:"gratitude-entry"},
+                  React.createElement("div", {className:"gratitude-date"}, entry.date),
+                  entry.partner ? React.createElement("div", {className:"gratitude-text"}, "Partner: " + entry.partner) : null,
+                  entry.family ? React.createElement("div", {className:"gratitude-text"}, "Family: " + entry.family) : null
+                );
+              })
+            )
+          )
+        );
+      }
+
+      return React.createElement("div", {className:"app"},
+        header,
+        tabNav,
+        React.createElement("div", {className:"content"}, content)
+      );
+    }
+
+    // ───────────────────────────────────────
+    // Mount the app
+    try {
+      var root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(React.createElement(App));
+    } catch(err) {
+      document.getElementById('root').innerHTML = '<div style="padding:40px;color:#e87a7a;font-family:system-ui;"><p>ERROR: Could not initialize app. ' + err.message + '</p></div>';
+    }
+  </script>
+</body>
+</html>
